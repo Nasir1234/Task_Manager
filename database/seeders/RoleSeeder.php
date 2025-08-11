@@ -21,5 +21,25 @@ class RoleSeeder extends Seeder {
             ]
         );
         $admin->assignRole('Admin');
+
+         // create Manager
+        $manager::firstOrCreate(
+            ['email' => 'faez@gmail.com'],
+            [
+                'name' => 'Manager',
+                'password' => Hash::make('password')
+            ]
+        );
+        $manager->assignRole('Manager');
+
+         // create Employee
+        $employee = User::firstOrCreate(
+            ['email' => 'nasirch861@gmail.com'],
+            [
+                'name' => 'Employee',
+                'password' => Hash::make('password')
+            ]
+        );
+        $employee->signRole('Employee');
     }
 }
