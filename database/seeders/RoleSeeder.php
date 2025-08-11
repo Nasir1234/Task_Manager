@@ -23,7 +23,7 @@ class RoleSeeder extends Seeder {
         $admin->assignRole('Admin');
 
          // create Manager
-        $manager::firstOrCreate(
+        $manager = User::firstOrCreate(
             ['email' => 'faez@gmail.com'],
             [
                 'name' => 'Manager',
@@ -40,6 +40,6 @@ class RoleSeeder extends Seeder {
                 'password' => Hash::make('password')
             ]
         );
-        $employee->signRole('Employee');
+        $employee->assignRole('Employee');
     }
 }
