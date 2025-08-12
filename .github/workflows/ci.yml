@@ -1,0 +1,79 @@
+# Workflow name (will show up in GitHub Actions UI)
+name: CI
+
+# When this workflow should run
+on:
+  push:
+    branches:
+      - dev                # Runs when code is pushed to 'dev'
+      - feature/*          # Runs for all branches starting with 'feature/'
+  pull_request:
+    branches:
+      - dev                # Runs when PR targets 'dev'
+      - main               # Runs when PR targets 'main'
+
+jobs:
+  # First job: Run tests
+  test:
+    runs-on: ubuntu-latest  # OS for the runner (Linux is faster & cheaper)
+    
+    # Services = Docker containers for dependencies (MySQL in our case)
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: laravel_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+
+    # Steps executed inside the runner
+    steps:
+      # Step 1: Checkout code from repo
+      - uses: actions/checkout@v4
+
+      # Step 2: Install PHP with needed extensions
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.1
+          extensions: mbstring, bcmath, pdo_mysql, pcov
+
+      # Step 3: Install Node.js (for Laravel Mix/Vite assets if needed)
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      # Step 4: Install Composer dependencies
+      - name: Install Composer deps
+        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress
+
+      # Step 5: Copy example .env
+      - name: Copy env
+        run: cp .env.example .env
+
+      # Step 6: Prepare Laravel environment
+      - name: Prepare environment
+        run: |
+          php artisan key:generate
+          php artisan migrate --force
+
+      # Step 7: Run PHPUnit tests with coverage
+      - name: Run tests
+        run: vendor/bin/phpunit --coverage-text --colors=never
+
+  # Second job: Deploy simulation (runs only if tests pass)
+  deploy_simulation:
+    needs: test                 # Only runs after 'test' job passes
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulate deploy step
+        run: echo "Simulated deploy: on main branch or tag. Place real deploy steps here."
