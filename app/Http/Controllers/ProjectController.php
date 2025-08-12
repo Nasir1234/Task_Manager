@@ -33,15 +33,19 @@ class ProjectController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreProjectRequest $request)
-    {
-        $this->authorize('create', Project::class);
-        $data = $request->validated();
-        $project = Project::create($data);
+public function store(StoreProjectRequest $request)
+{
+    $this->authorize('create', Project::class);
 
-        return redirect()->route('projects.show', $project)
-            ->with('success', 'Project created successfully.');
-    }
+    $data = $request->validated();
+
+    $project = Project::create($data); // <-- assign here
+
+    return redirect()->route('projects.index', $project)
+        ->with('success', 'Project created successfully.');
+}
+
+
 
     /**
      * Display the specified resource.
@@ -71,7 +75,7 @@ class ProjectController extends Controller
         $data = $request->validated();
         $project->update($data);
 
-        return redirect()->route('projects.show', $project)
+        return redirect()->route('projects.index', $project)
             ->with('success', 'Project updated successfully.');
     }
 

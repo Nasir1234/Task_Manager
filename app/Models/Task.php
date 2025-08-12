@@ -10,7 +10,7 @@ class Task extends Model {
 
     use HasFactory;
 
-    protected $fillable = ['project_id', 'title', 'description', 'assigned_to', 'status', 'due_date'];
+    protected $fillable = ['project_id', 'title', 'description', 'assigned_to', 'status', 'due_date', 'created_by'];
 
     public function project() {
         return $this->belongsTo(Project::class);

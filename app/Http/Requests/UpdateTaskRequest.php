@@ -22,15 +22,13 @@ class UpdateTaskRequest extends FormRequest
     public function rules()
     {
         return [
-             'name'        => 'required|string|max:255',
-            'project_id' => 'required|exists:projects,id',
-            'title' => 'required|string|max:255',
+            'project_id'  => 'required|exists:projects,id',
+            'title'       => 'required|string|max:255',
             'description' => 'nullable|string',
             'assigned_to' => 'nullable|exists:users,id',
-            'status' => 'required|in:todo,in-progress,done',
-            'start_date'  => 'required|date|before_or_equal:end_date',
-            'due_date' => 'nullable|date|after_or_equal:today',
-            'created_by'  => 'required|exists:users,id',
+            'status'      => 'required|in:todo,in-progress,done',
+            'due_date'    => 'nullable|date|after_or_equal:today',
+
         ];
     }
 }

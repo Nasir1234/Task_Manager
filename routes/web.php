@@ -27,7 +27,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Projects & Tasks
     Route::resource('projects', ProjectController::class);
-    Route::resource('tasks', TaskController::class)->except(['index', 'show']);
+   Route::resource('tasks', TaskController::class);
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
